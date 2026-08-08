@@ -2,12 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from docpytestagent.config import LayoutConfig, ProjectConfig
+from docpytestagent.config import TestGenerationLayoutConfig, ProjectConfig
 from docpytestagent.layout import LayoutManager
 
 
 def test_layout_manager_adjacent():
-    config = ProjectConfig(layout=LayoutConfig(strategy="adjacent"))
+    config = ProjectConfig(layout=TestGenerationLayoutConfig(strategy="adjacent"))
     manager = LayoutManager(config)
     source_path = Path("src/my_pkg/utils/math.py")
     test_path = manager.get_test_file_path(source_path)
@@ -16,7 +16,7 @@ def test_layout_manager_adjacent():
 
 def test_layout_manager_external_flat():
     config = ProjectConfig(
-        layout=LayoutConfig(strategy="external", structure="flat", test_root="tests")
+        layout=TestGenerationLayoutConfig(strategy="external", structure="flat", test_root="tests")
     )
     manager = LayoutManager(config)
     source_path = Path("src/my_pkg/utils/math.py")
@@ -27,7 +27,7 @@ def test_layout_manager_external_flat():
 def test_layout_manager_external_nested_within_source_root():
     config = ProjectConfig(
         source_root="src",
-        layout=LayoutConfig(strategy="external", structure="nested", test_root="tests"),
+        layout=TestGenerationLayoutConfig(strategy="external", structure="nested", test_root="tests"),
     )
     manager = LayoutManager(config)
     source_path = Path("src/my_pkg/utils/math.py")
@@ -38,7 +38,7 @@ def test_layout_manager_external_nested_within_source_root():
 def test_layout_manager_external_nested_outside_source_root():
     config = ProjectConfig(
         source_root="src",
-        layout=LayoutConfig(strategy="external", structure="nested", test_root="tests"),
+        layout=TestGenerationLayoutConfig(strategy="external", structure="nested", test_root="tests"),
     )
     manager = LayoutManager(config)
     source_path = Path("scripts/tools/helper.py")
@@ -61,7 +61,7 @@ def test_layout_manager_invalid_file():
 
 
 def test_layout_manager_invalid_strategy():
-    config = ProjectConfig(layout=LayoutConfig(strategy="unknown_strat"))
+    config = ProjectConfig(layout=TestGenerationLayoutConfig(strategy="unknown_strat"))
     manager = LayoutManager(config)
     with pytest.raises(ValueError, match="Unknown layout strategy"):
         manager.get_test_file_path(Path("src/app.py"))
@@ -69,7 +69,7 @@ def test_layout_manager_invalid_strategy():
 
 def test_layout_manager_invalid_structure():
     config = ProjectConfig(
-        layout=LayoutConfig(strategy="external", structure="pyramid")
+        layout=TestGenerationLayoutConfig(strategy="external", structure="pyramid")
     )
     manager = LayoutManager(config)
     with pytest.raises(ValueError, match="Unknown layout structure"):
@@ -79,7 +79,7 @@ def test_layout_manager_invalid_structure():
 def test_layout_manager_external_flat_collision_avoidance():
     config = ProjectConfig(
         source_root="src",
-        layout=LayoutConfig(strategy="external", structure="flat", test_root="tests"),
+        layout=TestGenerationLayoutConfig(strategy="external", structure="flat", test_root="tests"),
     )
     manager = LayoutManager(config)
     path1 = Path("src/core/math.py")
@@ -93,7 +93,7 @@ def test_layout_manager_external_flat_collision_avoidance():
 def test_layout_manager_external_flat_deep_nesting():
     config = ProjectConfig(
         source_root="src",
-        layout=LayoutConfig(strategy="external", structure="flat", test_root="tests"),
+        layout=TestGenerationLayoutConfig(strategy="external", structure="flat", test_root="tests"),
     )
     manager = LayoutManager(config)
     path = Path("src/otaf/core/solvers/math.py")
