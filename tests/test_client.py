@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from modular_pytest_gen.client import MistralClient, OllamaClient
+from docpytestagent.client import MistralClient, OllamaClient
 
 
 def test_extract_from_markdown_python_block():

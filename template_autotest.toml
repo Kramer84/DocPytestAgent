@@ -1,4 +1,4 @@
-[tool.modular_pytest_gen]
+[tool.docpytestagent]
 # The root folder where source code lives
 source_root = "src"
 
@@ -11,17 +11,17 @@ global_context = [
     "src/package/module2/example2.py"
 ]
 
-[tool.modular_pytest_gen.layout]
+[tool.docpytestagent.layout]
 # Options: "adjacent" (Numpy style) or "external" (separate root folder)
-strategy = "external" 
+strategy = "external"
 
 # Options: "nested" or "flat" (Only applies if strategy is "external")
-structure = "nested"  
+structure = "nested"
 
 # The name or path of the external test directory
 test_root = "tests"
 
-[tool.modular_pytest_gen.discovery]
+[tool.docpytestagent.discovery]
 # If true, the AST parser will only look at functions exposed via __all__ = [...]
 respect_dunder_all = true
 

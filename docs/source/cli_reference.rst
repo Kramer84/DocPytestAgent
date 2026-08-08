@@ -1,37 +1,37 @@
 Command Line Interface
 ======================
 
-.. automodule:: modular_pytest_gen.cli.main
+.. automodule:: docpytestagent.cli.main
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.cli.run
+.. automodule:: docpytestagent.cli.run
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.cli.autodoc
+.. automodule:: docpytestagent.cli.autodoc
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.cli.analyze
+.. automodule:: docpytestagent.cli.analyze
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.cli.merge
+.. automodule:: docpytestagent.cli.merge
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.cli.clean
+.. automodule:: docpytestagent.cli.clean
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.cli.init
+.. automodule:: docpytestagent.cli.init
    :members:
    :undoc-members:
    :show-inheritance:

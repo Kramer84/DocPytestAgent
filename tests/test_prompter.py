@@ -1,6 +1,6 @@
 import pytest
 
-from modular_pytest_gen.prompter import PromptBuilder
+from docpytestagent.prompter import PromptBuilder
 
 
 def test_prompt_builder_init():

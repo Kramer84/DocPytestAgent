@@ -1,17 +1,17 @@
 LLM Clients & Prompters
 =======================
 
-.. automodule:: modular_pytest_gen.client
+.. automodule:: docpytestagent.client
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.prompter
+.. automodule:: docpytestagent.prompter
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.templates
+.. automodule:: docpytestagent.templates
    :members:
    :undoc-members:
    :show-inheritance:

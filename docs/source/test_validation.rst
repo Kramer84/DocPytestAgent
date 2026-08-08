@@ -1,32 +1,32 @@
 Execution & Self-Healing Engines
 ================================
 
-.. automodule:: modular_pytest_gen.validator
+.. automodule:: docpytestagent.validator
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.injector
+.. automodule:: docpytestagent.injector
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.resolver
+.. automodule:: docpytestagent.resolver
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.layout
+.. automodule:: docpytestagent.layout
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.merge
+.. automodule:: docpytestagent.merge
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: modular_pytest_gen.analyzer
+.. automodule:: docpytestagent.analyzer
    :members:
    :undoc-members:
    :show-inheritance:

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from modular_pytest_gen.parser import ModuleParser
+from docpytestagent.parser import ModuleParser
 
 
 def test_module_parser_functional_utility(tmp_path):

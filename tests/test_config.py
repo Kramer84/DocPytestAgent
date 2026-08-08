@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from modular_pytest_gen.config import ProjectConfig, load_config
+from docpytestagent.config import ProjectConfig, load_config
 
 try:
     if sys.version_info >= (3, 11):
@@ -38,7 +38,7 @@ def test_load_config_with_empty_tool_section(tmp_path):
 
 
 def test_load_config_full_parsing(tmp_path):
-    toml_content = '\n    [tool.modular_pytest_gen]\n    source_root = "app"\n    import_prefix = "my_package"\n    global_context = [\n        "app/my_package/constants.py"\n    ]\n\n    [tool.modular_pytest_gen.layout]\n    strategy = "adjacent"\n    structure = "flat"\n    test_root = "test_dir"\n\n    [tool.modular_pytest_gen.discovery]\n    respect_dunder_all = false\n    exclude_patterns = ["*__init__.py"]\n    exclude_functions = ["heavy_calc"]\n    '
+    toml_content = '\n    [tool.docpytestagent]\n    source_root = "app"\n    import_prefix = "my_package"\n    global_context = [\n        "app/my_package/constants.py"\n    ]\n\n    [tool.docpytestagent.layout]\n    strategy = "adjacent"\n    structure = "flat"\n    test_root = "test_dir"\n\n    [tool.docpytestagent.discovery]\n    respect_dunder_all = false\n    exclude_patterns = ["*__init__.py"]\n    exclude_functions = ["heavy_calc"]\n    '
     file_path = tmp_path / "pyproject.toml"
     file_path.write_text(toml_content, encoding="utf-8")
     config = load_config(file_path)

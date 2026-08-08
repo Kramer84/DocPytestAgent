@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from modular_pytest_gen.config import LayoutConfig, ProjectConfig
-from modular_pytest_gen.layout import LayoutManager
+from docpytestagent.config import LayoutConfig, ProjectConfig
+from docpytestagent.layout import LayoutManager
 
 
 def test_layout_manager_adjacent():

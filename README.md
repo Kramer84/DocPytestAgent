@@ -1,48 +1,59 @@
-# Modular Pytest & Doc Gen
+# DocPytestAgent
 
-An autonomous, AST-aware LLM pipeline for generating self-healing unit tests and NumPy-compliant docstrings. 
+An autonomous, AST-aware LLM pipeline for generating NumPy-compliant docstrings and self-healing unit tests.
 
-Unlike standard autocomplete extensions, this tool utilizes a closed-loop validation system: it statically parses your repository, maps local context and structural metadata without executing your code, handles generation using local (Ollama) or remote (Mistral) models, and actively runs the outputs to self-heal code errors before final integration.
-
----
-
-## ⚠️ Architectural Reality: What Has Been Delivered
-
-The roadmap from earlier iterations has been entirely built out and implemented. Below is the precise state of the engine's capabilities, along with critical operational realities you must acknowledge before executing it.
-
-### 1. Object-Oriented Test Generation & Discovery
-The limitation to top-level functional paradigms has been resolved. The AST scanner natively surfaces class structures, methods, constructor logic (`__init__`), and custom exceptions. When targeting a stateful method, the prompt orchestrator automatically embeds the parent class docstring and initialization signatures to give the LLM full runtime context.
-
-### 2. The "Scientific Computing" Critic Loop (Self-Healing)
-To solve the high failure rates seen in scientific and mathematical assertions, a **closed-loop validation mechanism** is fully operational.
-* **Execution Feedback Loop:** The tool executes generated tests inside a runtime-monitored subprocess. If a test fails, a `CRITIC PROTOCOL` is initiated. 
-* **Mandatory Root-Cause Analysis:** The failing traceback is piped back to the model. The model is blocked from writing code until it outputs a structural root-cause analysis explaining exactly which assumption failed (e.g., matrix dimensionality mismatches or floating-point comparison issues).
-* **Dynamic Temperature Scaling:** Each retry step increments the temperature setting dynamically ($0.025 \rightarrow 0.7$) to force creative code alternatives and break infinite correction loops.
-
-### 3. Bottom-Up DAG Context Compression (Autodoc)
-The documentation engine is entirely driven by a **Topological Directed Acyclic Graph (DAG)** via `graphlib.TopologicalSorter`.
-* The repository is parsed into an abstract dependency graph.
-* Leaf-node utilities and functions are documented first.
-* As the execution path moves up to parent orchestrators, the *newly generated docstrings of those internal leaf dependencies* are dynamically pulled from a cache and packed directly into the parent's prompt window.
-* **The Result:** The model leverages contextual compression, knowing the exact documented behavior of its structural dependencies without breaking prompt token ceilings.
-
-### 4. Non-Destructive Code Mutation (`libcst`)
-The file modification pipeline uses **Concrete Syntax Tree (`libcst`)** mutation rather than destructive standard `ast` parsing. When injecting generated docstrings, the engine modifies only the exact docstring nodes, completely preserving every line break, indentation spacing, and raw inline comment across your source files.
+Designed specifically for small, local LLMs, this tool minimizes context window bloat by enforcing a "Doc-First" workflow. It relies on static analysis to map dependencies, generates documentation as an intermediate semantic layer, and then uses that context to build and validate tests in an isolated execution loop.
 
 ---
 
-## Security Warning ⚠️
+## ⚠️ Security Warning
 
-**This engine executes LLM-generated code locally on your machine.** 
-During the `autotest run` process, the `TestValidator` spawns your local python interpreter to run `pytest` over raw, unverified AI outputs. While a strict 10-second subprocess timeout is enforced to catch infinite loops or hanging operations, **the runtime execution environment is not sandboxed**. 
+**This engine executes LLM-generated code locally on your machine.**
+During the `autotest run` process, the `TestValidator` spawns your local Python interpreter to run `pytest` over raw, unverified AI outputs. While a strict 10-second subprocess timeout is enforced, **the runtime execution environment is not sandboxed**.
 
-Do not execute this library on production servers or environments with sensitive local credentials. Run test generation workflows within a Docker container, an isolated virtual machine, or disposable CI/CD runners.
+Do not execute this library on production servers or environments with sensitive local credentials.
+
+---
+
+## Core Workflow
+
+### 1. Initialize Configuration
+Generate your `autotest.toml` file based on your existing project structure:
+`autotest init`
+
+This is expected to migrate into pyproject.toml later but is outside for testing purposes for now.
+
+### 2. Generate Documentation (AST In-Place)
+Create or clean your repository's docstrings. The documentation engine uses a Topological Directed Acyclic Graph (`graphlib.TopologicalSorter`) to document leaf-node functions first. As it moves up the execution path, it injects these newly generated docstrings into the prompts of parent functions.
+`autotest autodoc`
+
+* The tool enforces Pydantic JSON schemas for data extraction.
+* `libcst` is used to safely inject the formatted NumPy docstrings back into the source file without disrupting existing whitespace or inline comments.
+* **Dry-Run:** `autotest autodoc --dry-run` to see the generated prompts without making API calls.
+
+### 3. Generate and Self-Heal Tests
+Using the docs as context, generate tests into an isolated `.tmp` workspace:
+`autotest run`
+
+* **The Critic Loop:** Tests run in a subprocess. If a test fails, the traceback is piped back to the LLM, which must output a structural root-cause analysis before retrying.
+* **Temperature Scaling:** Retries incrementally raise the LLM temperature ($0.025 \rightarrow 0.7$) to force creative solutions.
+
+### 4. Analyze Results
+Review the generated test suite, success rates, and model struggle logs:
+`autotest analyze -vv`
+
+### 5. AST-Aware Merge
+Consolidate validated tests from `.tmp` into your permanent `tests/` directory:
+`autotest merge`
+* The merger parses the AST of existing test files to append new tests safely without duplicating existing fixtures or functions.
+
+### 6. Cleanup
+Remove all temporary staging files (`.tmp/`) and dry-run artifacts:
+`autotest clean`
 
 ---
 
 ## Configuration (`autotest.toml`)
-
-The configuration file allows granular control over discovery, layout strategies, and model selection. You can use a dedicated `autotest.toml` file or embed a `[tool.modular_pytest_gen]` block directly inside your project's `pyproject.toml`.
 
 ```toml
 source_root = "src"
@@ -54,72 +65,45 @@ global_context = [
 custom_instructions = "Use pytest.approx for float comparison operations."
 
 [layout]
-strategy = "external"   # Options: 'external' or 'adjacent'
-structure = "nested"    # Options: 'nested' or 'flat'
+strategy = "external"   # 'external' or 'adjacent'
+structure = "nested"    # 'nested' or 'flat'
 test_root = "tests"
-granularity = "module"  # Options: 'function', 'class', or 'module'
+granularity = "module"  # 'function', 'class', or 'module'
 
 [discovery]
 respect_dunder_all = true
 include_classes = true
 max_class_lines = 300
-exclude_patterns = [
-    "*__init__.py",
-    "build",
-    "tests",
-    "*test_*.py"
-]
-exclude_functions = []
+exclude_patterns = ["*__init__.py", "build", "tests", "*test_*.py"]
 
 [llm]
-provider = "ollama"     # Options: 'ollama' or 'mistral'
-model = "qwen2.5-coder:7b-instruct-q8_0"
-host = "http://localhost:11434"
-structured = false       # Enforces schema validation using model function tool calling
+provider = "mistral"     # 'ollama' or 'mistral'
+model = "codestral-latest"
+host = "[https://api.mistral.ai](https://api.mistral.ai)"
+structured = false
 
 ```
 
 ---
 
-## Core Command Architecture
+## Current State & Known Limitations
 
-The system is managed through a clear hierarchy of subcommands via Typer:
+The architecture successfully implements deterministic documentation generation and execution-based validation. However, test generation currently faces specific stability challenges that require manual intervention:
 
-### `autotest init`
+1. **Shallow Context Mapping:** The AST parser currently maps dependencies by capturing immediate `ast.Name` nodes. It lacks deep type inference. If a function relies on complex object-oriented structures or external library states, the LLM must guess the mock structure, frequently leading to Exceptions during execution.
 
-Scans your system architecture to infer your `import_prefix` and `source_root` values out of an existing `pyproject.toml` file, writing an optimized `autotest.toml` dynamically.
 
-### `autotest run`
+2. **JSON Payload Parsing:** Forcing small LLMs to output multi-line Python test code within JSON strings often results in escaping errors and `json.JSONDecodeError`s.
 
-Begins the evaluation sequence. Statically harvests source modules, references global constraints, generates prompt matrices, evaluates tests within the critic validation loop, and writes successfully verified output items into an isolated `.tmp` workspace.
 
-### `autotest analyze`
+3. **Traceback Noise:** Raw `pytest` tracebacks can overwhelm the context window of small models, causing them to lose track of the original instruction during the critic loop.
 
-Provides an assessment of the temporary generation workspace. Employs varying verbosity flags (`-v`, `-vv`) to generate structural reports covering error distributions, system tracebacks, and model "struggle index" logs.
 
-### `autotest merge`
 
-Performs an AST-aware consolidation pass, moving validated scripts from the `.tmp` workspace into your permanent `tests/` tree. It isolates individual functions or safely appends new tests to existing test files without corrupting human-written test definitions.
+### Roadmap
 
-### `autotest autodoc`
+To resolve the context and mocking gaps, upcoming iterations will introduce **manual fixture construction**. By explicitly defining fixtures and providing them as pre-mapped context, the tool will rely less on the LLM's ability to infer complex system states, resulting in cleaner, more deterministic test generation.
 
-Invokes the bottom-up topological graph processing tree to generate or clean repository documentation. Natively builds structured, NumPy-style docstrings using a secondary model pipeline pass to compress headers to under 70 characters.
+### Dogfooding: Self-Documentation Performance
 
-### `autotest clean`
-
-Removes all temporary staging files, validation directories, and dry-run prompt files to restore a clean directory tree status.
-
-## 🐕 Dogfooding: Self-Documentation Performance
-
-The `autodoc` pipeline has been successfully validated by running it recursively against its own engine source modules. 
-
-### Core Benchmarks & Behaviors Observed
-* **Structural Integration:** The LibCST `AutodocInjector` successfully navigated complex class structural boundaries, maintaining absolute format conservation across whitespace, indent parameters, and inline developer notes.
-* **Constant Targeting via CST:** The module correctly targeted free-floating assignment nodes within `templates.py`, positioning raw string literals directly below assignments to simulate clean module-level metadata constants.
-
-### Critical Extraction Nuances (Review Required)
-While the pipeline accelerates code understanding, the underlying model demonstrates a structural bias toward **Defensive Over-Documentation**:
-* **Hallucinated Exception Layers:** The model regularly generates `Raises` documentation blocks (e.g., `TypeError`, `KeyError`) for structural checks it assumes *should* exist, even when the implementation uses safe fallbacks, typing coercions, or empty returns (`return ""`).
-* **Schema Redundancy:** Despite explicit systemic prompt parameters forbidding default values inside semantic parameters, models occasionally duplicate default markers inline rather than allowing the automatic formatting builders to parse them cleanly.
-
-Always perform a validation audit of the `Raises` blocks in a clean feature branch before completing an overwrite pass.
+The documentation generating pipeline has been successfully validated by running it recursively against its own engine source modules.

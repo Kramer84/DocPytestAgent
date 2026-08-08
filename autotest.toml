@@ -1,13 +1,13 @@
 # autotest.toml - Modular Pytest Gen Configuration
 
 source_root = "src"
-import_prefix = "modular_pytest_gen"
+import_prefix = "docpytestagent"
 global_context = []
 custom_instructions = ""
 
 [layout]
-strategy = "external" 
-structure = "nested"  
+strategy = "external"
+structure = "nested"
 test_root = "tests/generated/"
 granularity = "function"
 

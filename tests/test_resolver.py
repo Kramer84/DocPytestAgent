@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from modular_pytest_gen.resolver import ImportResolver
+from docpytestagent.resolver import ImportResolver
 
 
 def test_resolver_standard_modules(tmp_path):
