@@ -33,7 +33,7 @@ where = ["src"]
 
 [project.scripts]
 # This exposes the CLI command to the user's terminal after installation
-modular-pytest-gen = "docpytestagent.cli.main:cli_entry"
+docpytestagent = "docpytestagent.cli.main:cli_entry"
 
 # Note: If you want to use modular-pytest-gen on its own codebase,
 # you will eventually need to re-add [tool.docpytestagent] here.
